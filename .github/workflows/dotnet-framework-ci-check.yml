@@ -161,13 +161,13 @@ jobs:
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
-          const alerts = await github.request(
+          const alerts = await github.paginate(
             'GET /repos/{owner}/{repo}/dependabot/alerts',
-            { owner: context.repo.owner, repo: context.repo.repo }
+            { owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100 }
           );
 
-          if (alerts.data.length > 0) {
-            core.setFailed(`There are ${alerts.data.length} open Dependabot alerts`);
+          if (alerts.length > 0) {
+            core.setFailed(`There are ${alerts.length} open Dependabot alerts`);
           }
             
     # --- Secret Scanning Alerts ---
@@ -177,11 +177,11 @@ jobs:
       with:
         github-token: ${{ steps.app-token.outputs.token }}
         script: |
-          const alerts = await github.request(
+          const alerts = await github.paginate(
             'GET /repos/{owner}/{repo}/secret-scanning/alerts',
-            { owner: context.repo.owner, repo: context.repo.repo }
+            { owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100 }
           );
 
-          if (alerts.data.some(a => a.state === "open")) {
+          if (alerts.length > 0) {
             core.setFailed("Open secret scanning alerts found");
           }

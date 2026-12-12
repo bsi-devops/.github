@@ -210,12 +210,12 @@ jobs:
         github-token: ${{ github.event_name != 'pull_request' && steps.app-token.outputs.token || github.token }}
         script: |
           try {
-            const alerts = await github.request(
+            const alerts = await github.paginate(
               'GET /repos/{owner}/{repo}/dependabot/alerts',
-              { owner: context.repo.owner, repo: context.repo.repo }
+              { owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100 }
             );
 
-            const count = alerts.data.length;
+            const count = alerts.length;
             core.setOutput("count", count);
             console.log(`Dependabot alerts: ${count}`);
           } catch (err) {
@@ -244,12 +244,12 @@ jobs:
         github-token: ${{ github.event_name != 'pull_request' && steps.app-token.outputs.token || github.token }}
         script: |
           try {
-            const alerts = await github.request(
+            const alerts = await github.paginate(
               'GET /repos/{owner}/{repo}/secret-scanning/alerts',
-              { owner: context.repo.owner, repo: context.repo.repo }
+              { owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 100 }
             );
 
-            const openAlerts = alerts.data.filter(a => a.state === "open").length;
+            const openAlerts = alerts.length;
             core.setOutput("count", openAlerts);
             console.log(`Open secret alerts: ${openAlerts}`);
           } catch (err) {
